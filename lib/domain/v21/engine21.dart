@@ -623,7 +623,7 @@ String? _applyEff(J n, J? e) {
   if (e['geo'] != null) _m(e['geo']).forEach((k, v) => _geoAdd(n, k, v as num));
   if (e['kc'] != null) {
     final kc = _m(e['kc']);
-    n['kc'] = {'st': kc['st'], 'bonus': kc['bonus'], 'left': kc['left'], 'cut': kc['cut'], 'rel': _n(_m(n['rel'])['kore'])};
+    n['kc'] = {'st': kc['st'], 'bonus': kc['bonus'], 'left': kc['left'], 'rel': _n(_m(n['rel'])['kore'])};
   }
   if (e['set'] != null) {
     _m(e['set']).forEach((k, v) {
