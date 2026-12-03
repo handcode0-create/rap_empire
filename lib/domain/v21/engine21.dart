@@ -650,7 +650,6 @@ num _kcCut(J kc) {
   if (status.contains('45 %')) return 0.45;
   if (status.contains('40 %')) return 0.40;
   if (status.contains('35 %')) return 0.35;
-  if (status.contains('30 %')) return 0.30;
   return 0;
 }
 
