@@ -708,15 +708,16 @@ void _doRelease(J n, J c, int promo) {
   c['salesCut'] = sg0 - sr;
   final producerRate = _n(c['producerCutRate']);
   var producerCut = 0;
+  var producerSalesCut = 0;
   if (producerRate > 0) {
     final beforeProducer = rev + sr;
     producerCut = jsRound(beforeProducer * producerRate);
     final streamProducerCut = beforeProducer > 0
         ? jsRound(producerCut * rev / beforeProducer)
         : 0;
-    final salesProducerCut = producerCut - streamProducerCut;
+    producerSalesCut = producerCut - streamProducerCut;
     rev -= streamProducerCut;
-    sr -= salesProducerCut;
+    sr -= producerSalesCut;
   }
   c['salesRev'] = sr;
   rev += sr;
@@ -750,7 +751,7 @@ void _doRelease(J n, J c, int promo) {
   c['rev'] = rev;
   c['streamRev'] = rev - sr;
   c['producerCut'] = producerCut;
-  c['cut'] = gross - _n(c['streamRev']) - _n(c['duoCut']) + _n(c['salesCut']) + producerCut;
+  c['cut'] = gross - _n(c['streamRev']) - _n(c['duoCut']) + _n(c['salesCut']) + producerSalesCut;
   c['fg'] = fg;
   c['pg'] = pg;
   c['tier'] = tierOf21(L);
