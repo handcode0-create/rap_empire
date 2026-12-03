@@ -196,21 +196,21 @@ final Map<String, Dlg> dlg21 = {
       ]),
       'n2': const DlgNode('poised', '« Je te propose un deal simple : je prends 40 % sur tes trois prochains titres, je produis et je mixe. »', [
         DlgChoice('a', 'Accepter à 40 %', '−8 000 cauris · production +12 sur 3 titres · relation +15',
-            e: {'cash': -8000, 'kc': {'st': 'Accord à 40 %', 'bonus': 12, 'left': 3}, 'rel': {'kore': 15}}, end: 'Accord à 40 %'),
+            e: {'cash': -8000, 'kc': {'st': 'Accord à 40 %', 'bonus': 12, 'left': 3, 'cut': 0.40}, 'rel': {'kore': 15}}, end: 'Accord à 40 %'),
         DlgChoice('b', 'Négocier', '−5 énergie · il peut se vexer', k: 'i', e: {'en': 5}, go: 'n3'),
         DlgChoice('c', 'Refuser', 'relation −10 · il reviendra dans 3 semaines, plus cher', k: 'r',
             e: {'rel': {'kore': -10}, 'q': ['kore2', 21]}, end: 'Refus'),
       ]),
       'n3': const DlgNode('poised', '« 40 %, c\'est déjà un prix d\'ami. Je descends à 35 % si tu me laisses signer le mix. »', [
         DlgChoice('a', '35 %, mix signé', '−7 000 cauris · production +12 sur 3 titres · relation +8',
-            e: {'cash': -7000, 'kc': {'st': 'Accord à 35 %, mix signé', 'bonus': 12, 'left': 3}, 'rel': {'kore': 8}}, end: 'Accord à 35 %'),
-        DlgChoice('b', 'Tenter 30 %', 'relation −5 · réponse incertaine', k: 'i', e: {'rel': {'kore': -5}}, go: 'n4'),
+            e: {'cash': -7000, 'kc': {'st': 'Accord à 35 %, mix signé', 'bonus': 12, 'left': 3, 'cut': 0.35}, 'rel': {'kore': 8}}, end: 'Accord à 35 %'),
+        DlgChoice('b', 'Tenter 30 %', 'relation −5 · Kôrô maintient son minimum à 35 %', k: 'k', e: {'rel': {'kore': -5}}, go: 'n4'),
         DlgChoice('c', 'Revenir à 40 %', '−8 000 cauris · relation +10',
-            e: {'cash': -8000, 'kc': {'st': 'Accord à 40 %', 'bonus': 12, 'left': 3}, 'rel': {'kore': 10}}, end: 'Accord à 40 %'),
+            e: {'cash': -8000, 'kc': {'st': 'Accord à 40 %', 'bonus': 12, 'left': 3, 'cut': 0.40}, 'rel': {'kore': 10}}, end: 'Accord à 40 %'),
       ]),
       'n4': const DlgNode('angry', '« 30 % ? Là tu me vexes. C\'est 35 % ou rien. »', [
         DlgChoice('a', "D'accord pour 35 %", '−7 000 cauris · production +12 sur 3 titres · relation +3',
-            e: {'cash': -7000, 'kc': {'st': 'Accord à 35 % (tendu)', 'bonus': 12, 'left': 3}, 'rel': {'kore': 3}}, end: 'Accord à 35 %'),
+            e: {'cash': -7000, 'kc': {'st': 'Accord à 35 % (tendu)', 'bonus': 12, 'left': 3, 'cut': 0.35}, 'rel': {'kore': 3}}, end: 'Accord à 35 %'),
         DlgChoice('b', 'Refuser', 'relation −10 · il reviendra dans 3 semaines, plus cher', k: 'r',
             e: {'rel': {'kore': -10}, 'q': ['kore2', 21]}, end: 'Refus'),
       ]),
@@ -222,7 +222,7 @@ final Map<String, Dlg> dlg21 = {
     nodes: {
       'n1': const DlgNode('smirk', '« Tu as refusé la dernière fois. J\'ai gardé un créneau, mais cette fois c\'est 45 %, à prendre ou à laisser. »', [
         DlgChoice('a', 'Accepter à 45 %', '−9 000 cauris · production +12 sur 3 titres · relation +5',
-            e: {'cash': -9000, 'kc': {'st': 'Accord à 45 %', 'bonus': 12, 'left': 3}, 'rel': {'kore': 5}}, end: 'Accord à 45 %'),
+            e: {'cash': -9000, 'kc': {'st': 'Accord à 45 %', 'bonus': 12, 'left': 3, 'cut': 0.45}, 'rel': {'kore': 5}}, end: 'Accord à 45 %'),
         DlgChoice('b', 'Refuser pour de bon', "relation −5 · plus d'offre de Kôrô", k: 'r',
             e: {'rel': {'kore': -5}}, end: 'Refus définitif'),
       ]),
