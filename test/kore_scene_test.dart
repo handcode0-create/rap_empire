@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rap_empire/domain/v21/engine21.dart';
+import 'package:rap_empire/domain/v21/reg21.dart';
 
 J apply(J state, String action, [dynamic arg]) {
   final result = act21(state, action, arg);
@@ -34,7 +35,7 @@ void main() {
       final cashBefore = state['cash'] as num;
       state = apply(state, 'dch', 'a'); // accepter 40 %
       expect(state['cash'], cashBefore - 8000);
-      expect((state['kc'] as J)['cut'], 0.40);
+      expect((state['kc'] as J)['st'], contains('40 %'));
       expect((state['kc'] as J)['left'], 3);
 
       for (var i = 0; i < 3; i++) {
@@ -58,7 +59,7 @@ void main() {
       var state = startKore();
       state = apply(state, 'dch', 'b'); // négocier
       state = apply(state, 'dch', 'a'); // accepter 35 %
-      expect((state['kc'] as J)['cut'], 0.35);
+      expect((state['kc'] as J)['st'], contains('35 %'));
       state = recordAndRelease(state);
       final song = (state['disco'] as List).first as J;
       expect(song['producerCutRate'], 0.35);
