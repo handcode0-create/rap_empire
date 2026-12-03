@@ -206,7 +206,7 @@ final Map<String, Dlg> dlg21 = {
             e: {'cash': -7000, 'kc': {'st': 'Accord à 35 %, mix signé', 'bonus': 12, 'left': 3, 'cut': 0.35}, 'rel': {'kore': 8}}, end: 'Accord à 35 %'),
         DlgChoice('b', 'Tenter 30 %', 'relation −5 · Kôrô maintient son minimum à 35 %', k: 'k', e: {'rel': {'kore': -5}}, go: 'n4'),
         DlgChoice('c', 'Revenir à 40 %', '−8 000 cauris · relation +10',
-            e: {'cash': -8000, 'kc': {'st': 'Accord à 40 %', 'bonus': 12, 'left': 3}, 'rel': {'kore': 10}}, end: 'Accord à 40 %'),
+            e: {'cash': -8000, 'kc': {'st': 'Accord à 40 %', 'bonus': 12, 'left': 3, 'cut': 0.40}, 'rel': {'kore': 10}}, end: 'Accord à 40 %'),
       ]),
       'n4': const DlgNode('angry', '« 30 % ? Là tu me vexes. C\'est 35 % ou rien. »', [
         DlgChoice('a', "D'accord pour 35 %", '−7 000 cauris · production +12 sur 3 titres · relation +3',
