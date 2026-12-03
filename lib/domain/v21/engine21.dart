@@ -623,7 +623,7 @@ String? _applyEff(J n, J? e) {
   if (e['geo'] != null) _m(e['geo']).forEach((k, v) => _geoAdd(n, k, v as num));
   if (e['kc'] != null) {
     final kc = _m(e['kc']);
-    n['kc'] = {'st': kc['st'], 'bonus': kc['bonus'], 'left': kc['left'], 'rel': _n(_m(n['rel'])['kore'])};
+    n['kc'] = {'st': kc['st'], 'bonus': kc['bonus'], 'left': kc['left'], 'cut': kc['cut'], 'rel': _n(_m(n['rel'])['kore'])};
   }
   if (e['set'] != null) {
     _m(e['set']).forEach((k, v) {
@@ -640,6 +640,18 @@ String? _applyEff(J n, J? e) {
   if (_t(e['hype'])) n['hype'] = _n(n['day']) + (e['hype'] as num);
   if (e['q'] != null) _queueDlg(n, _l(e['q'])[0] as String, _l(e['q'])[1] as num);
   return null;
+}
+
+/// Taux de rémunération de DJ Kôrô. Le repli par statut maintient les accords déjà présents dans les sauvegardes v21.
+num _kcCut(J kc) {
+  final saved = kc['cut'];
+  if (saved is num) return saved;
+  final status = '${kc['st'] ?? ''}';
+  if (status.contains('45 %')) return 0.45;
+  if (status.contains('40 %')) return 0.40;
+  if (status.contains('35 %')) return 0.35;
+  if (status.contains('30 %')) return 0.30;
+  return 0;
 }
 
 /// Actions autorisées en prison (avec les écrans de réglage) : le reste répond 'prison'.
@@ -691,10 +703,22 @@ void _doRelease(J n, J c, int promo) {
   }
   final sl = jsRound(L * Reg21.singleSales);
   final sg0 = sl * Reg21.salePrice;
-  final sr = signed ? jsRound(sg0 * (1 - cutRate)) : sg0;
-  c['salesRev'] = sr;
+  var sr = signed ? jsRound(sg0 * (1 - cutRate)) : sg0;
   c['cut'] = _n(c['cut']);
   c['salesCut'] = sg0 - sr;
+  final producerRate = _n(c['producerCutRate']);
+  var producerCut = 0;
+  if (producerRate > 0) {
+    final beforeProducer = rev + sr;
+    producerCut = jsRound(beforeProducer * producerRate);
+    final streamProducerCut = beforeProducer > 0
+        ? jsRound(producerCut * rev / beforeProducer)
+        : 0;
+    final salesProducerCut = producerCut - streamProducerCut;
+    rev -= streamProducerCut;
+    sr -= salesProducerCut;
+  }
+  c['salesRev'] = sr;
   rev += sr;
   pg = jsRound(math.min(12, pg) * (1 - _n(n['pop']) / 100));
   _pay(n, rev);
@@ -725,7 +749,8 @@ void _doRelease(J n, J c, int promo) {
   c['launchL'] = L;
   c['rev'] = rev;
   c['streamRev'] = rev - sr;
-  c['cut'] = gross - _n(c['streamRev']) - _n(c['duoCut']) + _n(c['salesCut']);
+  c['producerCut'] = producerCut;
+  c['cut'] = gross - _n(c['streamRev']) - _n(c['duoCut']) + _n(c['salesCut']) + producerCut;
   c['fg'] = fg;
   c['pg'] = pg;
   c['tier'] = tierOf21(L);
@@ -1008,7 +1033,11 @@ final Map<String, Action> actions21 = {
     if (e != null) return _no(s, e);
     final kc = _m(n['kc']);
     final kb = _n(kc['left']) > 0 ? _n(kc['bonus']) : 0;
-    if (kb != 0) kc['left'] = _n(kc['left']) - 1;
+    if (kb != 0) {
+      kc['left'] = _n(kc['left']) - 1;
+      final rate = _kcCut(kc);
+      if (rate > 0) cur0 is Map ? _m(n['cur'])['producerCutRate'] = rate : null;
+    }
     final cur = _m(n['cur']);
     // `takes` : liste de prises 0-100 ; à défaut, les prises par défaut (cabine sans mini-jeu).
     final src = takes is List && takes.isNotEmpty ? takes : Reg21.takesDefault;
@@ -2270,7 +2299,8 @@ final Map<String, Action> actions21 = {
         'st': x.$3,
         'rel': x.$2,
         'bonus': ch == 'c' ? 0 : 12,
-        'left': ch == 'c' ? 0 : 3
+        'left': ch == 'c' ? 0 : 3,
+        'cut': ch == 'a' ? 0.40 : (ch == 'b' ? 0.35 : 0),
       };
     }
     if (id == 'label') {
@@ -2420,13 +2450,17 @@ Res _endDay(J s) {
       continue;
     }
     final gross = jsRound(daily * Reg21.listenValue);
-    final cut = _t(song['signed']) ? jsRound(gross * Reg21.labelCut) : 0;
-    final net = gross - cut;
+    final labelCut = _t(song['signed']) ? jsRound(gross * Reg21.labelCut) : 0;
+    final producerRate = _n(song['producerCutRate']);
+    final producerCut = producerRate > 0 ? jsRound((gross - labelCut) * producerRate) : 0;
+    final net = gross - labelCut - producerCut;
     song['L'] = _n(song['L']) + daily;
     song['rev'] = _n(song['rev']) + net;
-    song['cut'] = _n(song['cut']) + cut;
+    song['cut'] = _n(song['cut']) + labelCut + producerCut;
+    song['producerCut'] = _n(song['producerCut']) + producerCut;
     song['lastDayL'] = daily;
     song['lastDayRev'] = net;
+    song['lastDayProducerCut'] = producerCut;
     // Les sauvegardes web peuvent fournir une ImmutableMap<dynamic, dynamic>.
     // La copie normalise les clés et permet d'ajouter les écoutes de la journée.
     final rawPlatforms = song['platforms'];
@@ -2447,7 +2481,7 @@ Res _endDay(J s) {
     inc += net;
     catalogListensTotal += daily;
     ev.add(
-        '${song['title']} : +$daily écoutes${cut > 0 ? ' · label −$cut' : ''}');
+        '${song['title']} : +$daily écoutes${labelCut > 0 ? ' · label −$labelCut' : ''}${producerCut > 0 ? ' · DJ Kôrô −$producerCut' : ''}');
   }
   if (catalogListensTotal > 0) {
     n['fans'] = _n(n['fans']) +
