@@ -77,6 +77,19 @@ void main() {
       expect((song['lastDayRev'] as num) > 0, isTrue);
     });
 
+    test('le bonus de label Kôrô ne déclenche pas de royalties de producteur', () {
+      var state = startKore();
+      state['kc'] = {
+        'st': 'Label Studio Kôrô Productions',
+        'bonus': 12,
+        'left': 3,
+      };
+      state['dlg'] = null;
+      state = apply(state, 'create', ['ambition', 'fiere']);
+      state = apply(state, 'record');
+      expect((state['cur'] as J).containsKey('producerCutRate'), isFalse);
+    });
+
     test('les anciens accords sans taux explicite conservent leur taux via leur statut', () {
       var state = startKore();
       state['kc'] = {
