@@ -29,7 +29,7 @@ J recordAndRelease(J state) {
 }
 
 void main() {
-  group('Scène A · DJ Kôrô', () {
+  group('Scène A · DJ Kôrô', () { // vérifications de régression
     test('accord à 40 % : prélèvement limité aux trois prochains titres', () {
       var state = startKore();
       final cashBefore = state['cash'] as num;
