@@ -1036,7 +1036,7 @@ final Map<String, Action> actions21 = {
     if (kb != 0) {
       kc['left'] = _n(kc['left']) - 1;
       final rate = _kcCut(kc);
-      if (rate > 0) cur0 is Map ? _m(n['cur'])['producerCutRate'] = rate : null;
+      if (rate > 0) _m(n['cur'])['producerCutRate'] = rate;
     }
     final cur = _m(n['cur']);
     // `takes` : liste de prises 0-100 ; à défaut, les prises par défaut (cabine sans mini-jeu).
